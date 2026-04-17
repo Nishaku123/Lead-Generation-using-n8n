@@ -1,0 +1,178 @@
+{
+  "name": "Lead Generation",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "webhook-lead-generation",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.1,
+      "position": [-656, -32],
+      "id": "webhook-node",
+      "name": "Webhook"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            { "name": "name", "value": "={{$json.body.name}}", "type": "string" },
+            { "name": "email", "value": "={{$json.body.email}}", "type": "string" },
+            { "name": "company", "value": "={{$json.body.company}}", "type": "string" },
+            { "name": "message", "value": "={{$json.body.message}}", "type": "string" },
+            { "name": "urgency", "value": "={{$json.body.urgency}}", "type": "string" },
+            { "name": "product", "value": "={{$json.body.product}}", "type": "string" }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [-480, -32],
+      "id": "set-fields",
+      "name": "Edit Fields"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "conditions": [
+            {
+              "leftValue": "={{$json.email}}",
+              "rightValue": "@",
+              "operator": { "type": "string", "operation": "contains" }
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [-256, -16],
+      "id": "if-email-valid",
+      "name": "If Email Valid"
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": "GOOGLE_SHEET_ID",
+        "sheetName": "Sheet1",
+        "columns": {
+          "name": "={{$json.name}}",
+          "email": "={{$json.email}}",
+          "company": "={{$json.company}}",
+          "message": "={{$json.message}}",
+          "urgency": "={{$json.urgency}}",
+          "product": "={{$json.product}}"
+        }
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [0, -32],
+      "id": "append-sheet",
+      "name": "Append Lead"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "conditions": [
+            {
+              "leftValue": "={{$json.urgency}}",
+              "rightValue": "high",
+              "operator": { "type": "string", "operation": "equals" }
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [192, -16],
+      "id": "if-urgency",
+      "name": "If High Urgency"
+    },
+    {
+      "parameters": {
+        "sendTo": "ADMIN_EMAIL",
+        "subject": "We received your request",
+        "emailType": "text",
+        "message": "Hi {{$json.name}},\n\nThanks for contacting us.\nWe will get back to you soon.\n\nProduct: {{$json.product}}"
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.2,
+      "position": [416, 64],
+      "id": "gmail-user",
+      "name": "Send Confirmation Email"
+    },
+    {
+      "parameters": {
+        "sendTo": "ADMIN_EMAIL",
+        "subject": "High Urgency Lead",
+        "emailType": "text",
+        "message": "New High Urgency Lead\n\nName: {{$json.name}}\nEmail: {{$json.email}}\nCompany: {{$json.company}}\nMessage: {{$json.message}}\nProduct: {{$json.product}}\n\nTime: {{$now}}"
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.2,
+      "position": [384, -96],
+      "id": "gmail-admin-high",
+      "name": "Send High Priority Email"
+    },
+    {
+      "parameters": {
+        "sendTo": "ADMIN_EMAIL",
+        "subject": "Invalid Lead",
+        "message": "Invalid lead received\n\nName: {{$json.name}}\nEmail: {{$json.email}}\nCompany: {{$json.company}}\nMessage: {{$json.message}}\nReason: Invalid Email"
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.2,
+      "position": [-48, 144],
+      "id": "gmail-invalid",
+      "name": "Send Invalid Email Alert"
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": "GOOGLE_SHEET_ID",
+        "sheetName": "FailedLeads",
+        "columns": {
+          "name": "={{$json.name}}",
+          "email": "={{$json.email}}",
+          "message": "={{$json.message}}",
+          "error_reason": "Invalid email"
+        }
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [160, 144],
+      "id": "append-failed-sheet",
+      "name": "Append Failed Lead"
+    }
+  ],
+  "connections": {
+    "Webhook": {
+      "main": [[{ "node": "Edit Fields", "type": "main", "index": 0 }]]
+    },
+    "Edit Fields": {
+      "main": [[{ "node": "If Email Valid", "type": "main", "index": 0 }]]
+    },
+    "If Email Valid": {
+      "main": [
+        [{ "node": "Append Lead", "type": "main", "index": 0 }],
+        [{ "node": "Send Invalid Email Alert", "type": "main", "index": 0 }]
+      ]
+    },
+    "Append Lead": {
+      "main": [[{ "node": "If High Urgency", "type": "main", "index": 0 }]]
+    },
+    "If High Urgency": {
+      "main": [
+        [{ "node": "Send High Priority Email", "type": "main", "index": 0 }],
+        [{ "node": "Send Confirmation Email", "type": "main", "index": 0 }]
+      ]
+    },
+    "Send Invalid Email Alert": {
+      "main": [[{ "node": "Append Failed Lead", "type": "main", "index": 0 }]]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  }
+}

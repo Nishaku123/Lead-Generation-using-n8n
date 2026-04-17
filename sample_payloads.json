@@ -1,0 +1,82 @@
+[
+  {
+    "name": "User1",
+    "email": "user1@test.com",
+    "company": "ABC",
+    "message": "Need demo",
+    "urgency": "normal",
+    "product": "CRM"
+  },
+  {
+    "name": "User2",
+    "email": "user2@test.com",
+    "company": "XYZ",
+    "message": "URGENT issue",
+    "urgency": "high",
+    "product": "AI Tool"
+  },
+  {
+    "name": "User3",
+    "email": "user3@test.com",
+    "company": "TechCorp",
+    "message": "Pricing details",
+    "urgency": "normal",
+    "product": "CRM"
+  },
+  {
+    "name": "User4",
+    "email": "user4@test.com",
+    "company": "StartUp",
+    "message": "System down",
+    "urgency": "high",
+    "product": "AI Tool"
+  },
+  {
+    "name": "User5",
+    "email": "invalidemail",
+    "company": "ErrorCorp",
+    "message": "Test failure",
+    "urgency": "normal",
+    "product": "CRM"
+  },
+  {
+    "name": "User6",
+    "email": "user6@test.com",
+    "company": "Data Inc",
+    "message": "Need support",
+    "urgency": "normal",
+    "product": "CRM"
+  },
+  {
+    "name": "User7",
+    "email": "user7@test.com",
+    "company": "AI Labs",
+    "message": "Critical bug",
+    "urgency": "high",
+    "product": "AI Tool"
+  },
+  {
+    "name": "User8",
+    "email": "user8test.com",
+    "company": "CloudSys",
+    "message": "Invalid Email",
+    "urgency": "normal",
+    "product": "CRM"
+  },
+  {
+    "name": "User9",
+    "email": "user9@test.com",
+    "company": "NetTech",
+    "message": "Urgent help needed",
+    "urgency": "high",
+    "product": "AI Tool"
+  },
+  {
+    "name": "User10",
+    "email": "user10@test.com",
+    "company": "FutureX",
+    "message": "General query",
+    "urgency": "normal",
+    "product": "CRM"
+  }
+]
